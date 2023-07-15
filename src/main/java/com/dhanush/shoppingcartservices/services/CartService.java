@@ -11,11 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,17 +23,25 @@ public class CartService {
     @Autowired
     private CartRespository cartRespository;
 
+
     public Mono<Cart> createCart(Cart cart){
         try {
             Thread.sleep(1000);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-        Mono<Cart> save = cartRespository.save(cart);
-        save.subscribe(s->logger.info("create-cart -> "+s.getCartId()));
+        Mono<Cart> cartMono = cartRespository.findByUserId(cart.getUserId()).next()
+                .switchIfEmpty(
+                   cartRespository.save(newCart(cart))
+        );
+        cartMono.subscribe(s->logger.info("create-cart -> "+s.getCartId()));
 
-
-        return save;
+        return cartMono;
+    }
+    private Cart newCart(Cart cart){
+        cart.setCreateDateTime(LocalDateTime.now());
+        cart.setUpdateDateTime(LocalDateTime.now());
+        return cart;
     }
 
     public Mono<Cart> retrieveCart(String cartId) {
@@ -102,6 +108,7 @@ public class CartService {
                     cart.getCartItems().stream().filter(i-> !Objects.equals(i.getId(), productId)).collect(Collectors.toList())
             );
         }
+        cart.setUpdateDateTime(LocalDateTime.now());
         return cart;
 
     }

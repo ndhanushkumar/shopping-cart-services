@@ -7,7 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class ShoppingCartServicesApplication {
 
 	public static void main(String[] args) {
+
 		SpringApplication.run(ShoppingCartServicesApplication.class, args);
+
 	}
 
 }
