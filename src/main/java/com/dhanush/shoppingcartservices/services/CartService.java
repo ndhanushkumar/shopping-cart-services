@@ -45,11 +45,11 @@ public class CartService {
     }
 
     public Mono<Cart> retrieveCart(String cartId) {
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+//        try {
+//            Thread.sleep(1000);
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
         logger.info("retrieve-cart -> "+cartId);
         return cartRespository.findById(cartId);
     }
